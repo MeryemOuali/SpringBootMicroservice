@@ -24,12 +24,9 @@
     </properties>
 
     <modules>
-        <module>services/customer-service</module>
-        <module>services/api_gateway</module>
         <module>services/discovery-service</module>
         <module>services/config-service</module>
-        <module>services/event-service</module>
-        <module>services/booking-service</module>
+        <module>services/project-service</module>
     </modules>
 
     <dependencyManagement>
