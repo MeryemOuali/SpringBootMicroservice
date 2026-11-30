@@ -3,6 +3,7 @@ package com.collaborapro.taskservice.controller;
 import com.collaborapro.taskservice.DTO.*;
 import com.collaborapro.taskservice.enums.TaskStatus;
 import com.collaborapro.taskservice.services.TaskService;
+import com.collaborapro.taskservice.services.TaskAiGenerationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -12,14 +13,13 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/tasks")
+@CrossOrigin(origins = "http://localhost:4200")
 @RequiredArgsConstructor
 public class TaskController {
 
     private final TaskService taskService;
+    private final TaskAiGenerationService taskAiGenerationService;
 
-    // ==========================================
-    // 1. ENDPOINTS : TÂCHES (Task)
-    // ==========================================
 
     @PostMapping
     public ResponseEntity<TaskResponseDTO> createTask(@RequestBody TaskRequestDTO requestDTO) {
@@ -46,6 +46,11 @@ public class TaskController {
             @PathVariable Long projectId,
             @RequestParam TaskStatus status) {
         return ResponseEntity.ok(taskService.getTasksByProjectAndStatus(projectId, status));
+    }
+    @PostMapping("/ai/ask")
+    public ResponseEntity<ProjectAssistantResponseDTO> askProjectAssistant(
+            @RequestBody AskProjectAssistantRequestDTO requestDTO) {
+        return ResponseEntity.ok(taskAiGenerationService.askProjectQuestion(requestDTO));
     }
 
     @PutMapping("/{taskId}")
@@ -138,5 +143,10 @@ public class TaskController {
     @GetMapping("/{taskId}/history")
     public ResponseEntity<List<TaskHistoryResponseDTO>> getTaskHistory(@PathVariable Long taskId) {
         return ResponseEntity.ok(taskService.getTaskHistory(taskId));
+    }
+    @PostMapping("/ai/generate")
+    public ResponseEntity<List<GeneratedTaskProposalDTO>> generateTasksWithAi(
+            @RequestBody GenerateTasksRequestDTO requestDTO) {
+        return ResponseEntity.ok(taskAiGenerationService.generateTasks(requestDTO));
     }
 }
